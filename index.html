@@ -65,6 +65,7 @@ header svg.trigo{position:absolute;right:-40px;top:-30px;width:360px;opacity:.07
       <button class="btn lt" id="bExp" type="button">Exportar</button>
       <button class="btn pri" id="bNovo" type="button" hidden>+ Novo evento</button>
       <button class="btn lt" id="bPedir" type="button" hidden>Pedir acesso para editar</button>
+      <a class="btn lt" href="/tutorial" target="_blank" rel="noopener" title="Guia passo a passo">Ajuda</a>
       <button class="btn lt" id="bSair" type="button" title="Sair" aria-label="Sair">Sair</button>
     </div>
   </div>
@@ -756,7 +757,7 @@ async function carregarDados(){
 }
 function telaLogin(msg){
  document.body.classList.add("fora");$("#tSub").textContent="Entre com seu e-mail";
- $("#main").innerHTML=`<div class="login"><h2>Entrar na agenda</h2><p>Digite seu e-mail. Você recebe um link para entrar, sem senha.</p><form id="fLogin"><input id="lgEmail" type="email" required autocomplete="email" placeholder="seu@email.com" aria-label="E-mail"><button class="btn pri" type="submit">Receber link</button></form><p class="lgMsg" id="lgMsg">${msg?esc(msg):""}</p><p class="lgObs">Abra o link no mesmo aparelho em que pediu. Ele vale por 1 hora.</p></div>`;
+ $("#main").innerHTML=`<div class="login"><h2>Entrar na agenda</h2><p>Digite seu e-mail. Você recebe um link para entrar, sem senha.</p><form id="fLogin"><input id="lgEmail" type="email" required autocomplete="email" placeholder="seu@email.com" aria-label="E-mail"><button class="btn pri" type="submit">Receber link</button></form><p class="lgMsg" id="lgMsg">${msg?esc(msg):""}</p><p class="lgObs">Abra o link no mesmo aparelho em que pediu. Ele vale por 1 hora.</p><p class="lgObs"><a href="/tutorial" target="_blank" rel="noopener"><b>Primeira vez? Veja o passo a passo →</b></a></p></div>`;
  $("#fLogin").addEventListener("submit",async ev=>{ev.preventDefault();const email=$("#lgEmail").value.trim().toLowerCase();const b=ev.target.querySelector("button");b.disabled=true;
   const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});b.disabled=false;
   $("#lgMsg").textContent=error?(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos seguidos. Espere um minuto e tente de novo.":"Não foi possível enviar: "+error.message):"Pronto! Abra seu e-mail ("+email+") e toque no link para entrar."})}

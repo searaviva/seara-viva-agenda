@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia passo a passo · Agenda Seara Viva</title>
+<meta name="theme-color" content="#233021">
+<meta name="description" content="Como entrar e usar a Agenda Seara Viva, passo a passo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23233021%22/%3E%3Ctext x=%2232%22 y=%2243%22 font-size=%2230%22 text-anchor=%22middle%22 fill=%22%23DDBF73%22 font-family=%22Arial%22 font-weight=%22bold%22%3Esv%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=MuseoModerno:wght@500;700;800&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vd:#233021;--v:#36573B;--v2:#4c7a52;--d:#DDBF73;--am:#EDB84F;--cr:#F4F1EA;--pa:#FBF9F4;
+  --tx:#1f2a1d;--mu:#5d6858;--li:#e6e1d4;
+  --cuidado:#B8432F;--cuidado-bg:#FBEAE5;--dica:#2E7D5B;--dica-bg:#E4F3EA;--imp:#9A7417;--imp-bg:#FBF1D9;--info:#2E6FB5;--info-bg:#E5EEF9;
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--cr);color:var(--tx);font:400 18px/1.6 "Josefin Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.mm{font-family:"MuseoModerno",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--v)}
+img{max-width:100%;height:auto;display:block}
+
+/* barra fixa */
+.bar{position:sticky;top:0;z-index:20;background:rgba(35,48,33,.94);backdrop-filter:blur(8px);color:#fff}
+.bar .in{max-width:1180px;margin:auto;padding:10px 22px;display:flex;align-items:center;gap:16px}
+.marca{display:flex;flex-direction:column;line-height:1;text-decoration:none;color:var(--d)}
+.marca small{font:600 9px "Josefin Sans";letter-spacing:.32em;color:#cfd6c8}
+.marca b{font:800 20px "MuseoModerno";letter-spacing:-.01em}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{color:#e9ecdf;text-decoration:none;font-weight:600;font-size:14px;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.bar nav a:hover{background:rgba(255,255,255,.1)}
+.cta{background:var(--am);color:var(--vd);font-weight:700;text-decoration:none;padding:9px 16px;border-radius:99px;font-size:15px;white-space:nowrap}
+.cta:hover{background:var(--d)}
+
+/* capa */
+.hero{background:var(--vd);color:#fff;position:relative;overflow:hidden}
+.hero .in{max-width:1180px;margin:auto;padding:70px 22px 90px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;position:relative;z-index:1}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(221,191,115,.14);color:var(--d);font-weight:700;letter-spacing:.14em;font-size:13px;padding:8px 14px;border-radius:99px;text-transform:uppercase}
+.hero h1{font-size:clamp(44px,7vw,84px);font-weight:800;letter-spacing:-.02em;margin:22px 0 14px}
+.hero h1 em{font-style:normal;color:var(--d)}
+.hero p.lead{font-size:21px;color:#d9dfd2;max-width:560px;margin:0 0 30px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.hero .acts a{font-size:17px;padding:14px 22px}
+.ghost{color:#fff;border:2px solid rgba(255,255,255,.28);text-decoration:none;font-weight:700;border-radius:99px}
+.ghost:hover{border-color:var(--d);color:var(--d)}
+.leaf{position:absolute;opacity:.08;pointer-events:none}
+.leaf.a{right:-120px;top:-80px;width:520px}
+.leaf.b{left:-140px;bottom:-200px;width:420px;transform:rotate(180deg)}
+.fone{justify-self:center;width:min(300px,80%);border-radius:44px;background:#0f150e;padding:12px;box-shadow:0 40px 80px -20px rgba(0,0,0,.6),0 0 0 2px #3a4a37;transform:rotate(4deg)}
+.fone img{border-radius:34px}
+.faixa{height:14px;background:linear-gradient(90deg,#36573B 0 14%,#B8902F 14% 28%,#7A3E8E 28% 42%,#2E6FB5 42% 56%,#E0AA1F 56% 70%,#C2417E 70% 84%,#0098A8 84%)}
+
+/* mapa */
+.mapa{max-width:1180px;margin:-44px auto 0;padding:0 22px;position:relative;z-index:2}
+.mapa .box{background:#fff;border-radius:var(--r);box-shadow:0 20px 50px -24px rgba(35,48,33,.35);padding:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mapa a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--tx);padding:12px;border-radius:16px;transition:.15s}
+.mapa a:hover{background:var(--cr);transform:translateY(-2px)}
+.mapa .n{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;font:800 18px "MuseoModerno"}
+.mapa b{display:block;font-size:16px;line-height:1.2}
+.mapa span{font-size:13px;color:var(--mu)}
+
+/* seções */
+main{max-width:1180px;margin:auto;padding:30px 22px 80px}
+section.cap{padding:70px 0 10px;border-bottom:1px dashed #d8d2c2}
+section.cap:last-of-type{border:0}
+.cab{display:flex;gap:22px;align-items:flex-start;margin-bottom:30px}
+.cab .num{flex:none;width:86px;height:86px;border-radius:28px;display:grid;place-items:center;color:#fff;font:800 40px "MuseoModerno";box-shadow:0 14px 30px -14px currentColor}
+.cab .kicker{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+.cab h2{font-size:clamp(32px,4.4vw,50px);font-weight:800;letter-spacing:-.015em;margin:4px 0 8px}
+.cab p{margin:0;color:var(--mu);font-size:19px;max-width:720px}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.duo.inv>:first-child{order:2}
+.duo.fone-lado{grid-template-columns:1.2fr .8fr}
+
+/* passos */
+ol.passos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:14px}
+ol.passos>li{counter-increment:p;position:relative;background:#fff;border-radius:18px;padding:18px 20px 18px 74px;box-shadow:0 1px 0 var(--li)}
+ol.passos>li::before{content:counter(p);position:absolute;left:18px;top:16px;width:40px;height:40px;border-radius:50%;background:var(--c,var(--v));color:#fff;display:grid;place-items:center;font:800 19px "MuseoModerno"}
+ol.passos b{color:var(--vd)}
+.btnz{display:inline-block;font-weight:700;font-size:.86em;padding:2px 11px 0;border-radius:99px;background:var(--am);color:var(--vd);white-space:nowrap;line-height:1.7}
+.btnz.o{background:#fff;border:1.5px solid #d3ccb9}
+.btnz.v{background:var(--vd);color:var(--d)}
+.btnz.r{background:var(--cuidado);color:#fff}
+
+/* telas */
+figure{margin:0}
+.tela{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(35,48,33,.45),0 0 0 1px #e3ddcf}
+.tela .tb{height:34px;background:#ece7db;display:flex;align-items:center;gap:7px;padding:0 14px}
+.tela .tb i{width:11px;height:11px;border-radius:50%;background:#d5cdb9}
+.tela .tb i:nth-child(1){background:#e2857a}.tela .tb i:nth-child(2){background:#e8c26a}.tela .tb i:nth-child(3){background:#8fbf7f}
+.tela .tb span{margin-left:10px;font-size:12px;color:#7d7a6f;background:#fff;border-radius:99px;padding:3px 14px 1px}
+.cel{width:min(320px,100%);margin:auto;border-radius:46px;background:#141a12;padding:11px;box-shadow:0 30px 60px -24px rgba(0,0,0,.5),0 0 0 2px #39463a}
+.cel img{border-radius:36px}
+.janela{border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(35,48,33,.5),0 0 0 1px #e3ddcf;background:#fff}
+figcaption{font-size:15px;color:var(--mu);margin-top:12px;display:flex;gap:8px;align-items:flex-start}
+figcaption::before{content:"▲";color:var(--d);font-size:11px;margin-top:4px}
+.alto{max-height:620px;overflow:hidden;position:relative}
+.alto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,#fff)}
+
+/* avisos */
+.av{border-radius:18px;padding:18px 20px 18px 74px;position:relative;margin:22px 0;font-size:17px}
+.av::before{position:absolute;left:18px;top:16px;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:800 20px "MuseoModerno";color:#fff}
+.av .t{display:block;font:800 13px "Josefin Sans";letter-spacing:.18em;text-transform:uppercase;margin-bottom:3px}
+.av.cuidado{background:var(--cuidado-bg);border-left:6px solid var(--cuidado)}
+.av.cuidado::before{content:"!";background:var(--cuidado)}
+.av.cuidado .t{color:var(--cuidado)}
+.av.dica{background:var(--dica-bg);border-left:6px solid var(--dica)}
+.av.dica::before{content:"✓";background:var(--dica)}
+.av.dica .t{color:var(--dica)}
+.av.imp{background:var(--imp-bg);border-left:6px solid var(--am)}
+.av.imp::before{content:"★";background:var(--am);color:var(--vd)}
+.av.imp .t{color:var(--imp)}
+.av.info{background:var(--info-bg);border-left:6px solid var(--info)}
+.av.info::before{content:"i";background:var(--info)}
+.av.info .t{color:var(--info)}
+
+/* papéis */
+.papeis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px}
+.papel{background:#fff;border-radius:20px;padding:22px;border-top:7px solid var(--c);box-shadow:0 1px 0 var(--li)}
+.papel h3{font-size:22px;font-weight:700;margin-bottom:12px}
+.papel ul{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:16px}
+.papel li::before{content:"✓";color:var(--dica);font-weight:800;margin-right:8px}
+.papel li.no{color:#a19d90}
+.papel li.no::before{content:"✕";color:#c9b8b0}
+.cores{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.cores span{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:99px;padding:6px 12px 4px;font-size:14px;font-weight:600}
+.cores span::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+
+/* abas */
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 30px}
+.aba{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 0 var(--li)}
+.aba b{font:800 21px "MuseoModerno";color:var(--vd);display:block;margin-bottom:4px}
+.aba span{font-size:15px;color:var(--mu);line-height:1.45;display:block}
+.aba i{display:inline-block;width:34px;height:6px;border-radius:9px;background:var(--c);margin-bottom:12px}
+
+/* choque */
+.fluxo{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin:6px 0 26px}
+.fluxo .p{background:#fff;border-radius:18px;padding:18px;text-align:center;box-shadow:0 1px 0 var(--li)}
+.fluxo .p b{font:800 19px "MuseoModerno";display:block;margin-bottom:6px}
+.fluxo .p span{font-size:15px;color:var(--mu)}
+.fluxo .s{align-self:center;font:800 28px "MuseoModerno";color:var(--d)}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px 1px;border-radius:99px;margin-top:8px}
+
+/* formatos */
+.formatos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.fmt{border-radius:18px;padding:18px;color:#fff}
+.fmt b{font:800 26px "MuseoModerno";display:block}
+.fmt span{font-size:15px;opacity:.92;line-height:1.45;display:block;margin-top:4px}
+
+/* faq */
+details{background:#fff;border-radius:16px;margin:0 0 10px;box-shadow:0 1px 0 var(--li)}
+summary{cursor:pointer;list-style:none;padding:18px 56px 16px 22px;font-weight:700;font-size:18px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:20px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--cr);display:grid;place-items:center;font:800 20px "MuseoModerno";color:var(--v)}
+details[open] summary::after{content:"–"}
+details p{margin:0;padding:0 22px 18px;color:var(--mu)}
+
+.pastor{background:var(--vd);color:#e7ebe0;border-radius:32px;padding:48px;margin-top:70px;position:relative;overflow:hidden}
+.pastor .cab p{color:#c4ccbb}
+.pastor .cab h2{color:#fff}
+.pastor ol.passos>li{background:rgba(255,255,255,.07);box-shadow:none;color:#e7ebe0}
+.pastor ol.passos b{color:var(--d)}
+.pastor .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.pastor .mini div{background:rgba(255,255,255,.07);border-radius:18px;padding:18px}
+.pastor .mini b{font:700 19px "MuseoModerno";color:var(--d);display:block;margin-bottom:6px}
+.pastor .mini span{font-size:15px;line-height:1.5}
+
+footer{background:var(--vd);color:#c4ccbb;text-align:center;padding:44px 22px;font-size:15px}
+footer b{font:800 24px "MuseoModerno";color:var(--d);display:block;margin-bottom:6px}
+footer a{color:var(--d)}
+
+@media (max-width:960px){
+  .hero .in,.duo,.duo.fone-lado{grid-template-columns:1fr}
+  .duo.inv>:first-child{order:0}
+  .fone{display:none}
+  .mapa .box{grid-template-columns:1fr 1fr}
+  .papeis,.abas{grid-template-columns:1fr 1fr}
+  .formatos,.pastor .mini{grid-template-columns:1fr}
+  .fluxo{grid-template-columns:1fr}.fluxo .s{transform:rotate(90deg);justify-self:center}
+  .bar nav{display:none}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .mapa .box,.papeis,.abas{grid-template-columns:1fr}
+  .cab{flex-direction:column;gap:14px}.cab .num{width:64px;height:64px;font-size:30px;border-radius:20px}
+  .pastor{padding:28px 20px;border-radius:24px}
+  ol.passos>li,.av{padding-left:66px}
+}
+@media print{
+  .bar,.hero .acts,.fone,.leaf{display:none!important}
+  body{background:#fff;font-size:12pt}
+  .hero{background:#fff;color:var(--vd)}.hero .in{padding:10px 0}.hero p.lead{color:#444}
+  .mapa{margin:0}.mapa .box{box-shadow:none;border:1px solid #ddd}
+  section.cap{break-before:page;padding-top:10px}
+  .pastor{background:#fff;color:#222;border:2px solid var(--vd)}.pastor .cab h2{color:var(--vd)}.pastor ol.passos>li,.pastor .mini div{background:#f4f1ea;color:#222}
+  .tela,.janela,.cel{box-shadow:none;border:1px solid #ddd}
+  details{break-inside:avoid}details p{display:block}
+  footer{background:#fff;color:#444}
+}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="in">
+  <a class="marca" href="/"><small>MINISTÉRIO</small><b>seara viva</b></a>
+  <nav>
+    <a href="#papeis">Quem faz o quê</a><a href="#entrar">Entrar</a><a href="#ver">Ver a agenda</a><a href="#lancar">Lançar eventos</a><a href="#choques">Choques</a><a href="#exportar">Exportar</a><a href="#celular">No celular</a><a href="#duvidas">Dúvidas</a>
+  </nav>
+  <a class="cta" href="/">Abrir a agenda →</a>
+</div></div>
+
+<header class="hero">
+  <svg class="leaf a" viewBox="0 0 200 200" fill="#DDBF73"><path d="M100 10c40 30 60 70 50 120-8 40-30 55-50 60-20-5-42-20-50-60C40 80 60 40 100 10zm0 30v150" stroke="#DDBF73" stroke-width="4"/></svg>
+  <svg class="leaf b" viewBox="0 0 200 200" fill="#DDBF73"><path d="M100 10c40 30 60 70 50 120-8 40-30 55-50 60-20-5-42-20-50-60C40 80 60 40 100 10z"/></svg>
+  <div class="in">
+    <div>
+      <span class="eyebrow">Guia passo a passo · 2027</span>
+      <h1>A agenda da igreja <em>na palma da mão.</em></h1>
+      <p class="lead">Cultos e eventos de todos os departamentos num só lugar. Veja aqui como entrar, consultar, lançar eventos e levar a agenda para o celular.</p>
+      <div class="acts">
+        <a class="cta" href="#entrar">Começar pelo passo 1</a>
+        <a class="ghost" href="/">Abrir a agenda</a>
+      </div>
+    </div>
+    <div class="fone"><img src="/tutorial-img/03m_ano.webp" alt="A agenda aberta no celular, na vista Ano" width="585" height="1140"></div>
+  </div>
+  <div class="faixa"></div>
+</header>
+
+<div class="mapa"><div class="box">
+  <a href="#papeis"><span class="n" style="background:#36573B">1</span><span><b>Quem faz o quê</b><span>Os tipos de acesso</span></span></a>
+  <a href="#entrar"><span class="n" style="background:#B8902F">2</span><span><b>Entrar</b><span>Sem senha, pelo e-mail</span></span></a>
+  <a href="#ver"><span class="n" style="background:#2E6FB5">3</span><span><b>Ver a agenda</b><span>Abas, filtros e busca</span></span></a>
+  <a href="#lancar"><span class="n" style="background:#7A3E8E">4</span><span><b>Lançar eventos</b><span>Para os líderes</span></span></a>
+  <a href="#choques"><span class="n" style="background:#C0553A">5</span><span><b>Choques</b><span>Quando o pastor aprova</span></span></a>
+  <a href="#exportar"><span class="n" style="background:#0F5A6B">6</span><span><b>Exportar</b><span>PDF, Excel e calendário</span></span></a>
+  <a href="#celular"><span class="n" style="background:#0098A8">7</span><span><b>No celular</b><span>Agenda sempre atualizada</span></span></a>
+  <a href="#duvidas"><span class="n" style="background:#C2417E">8</span><span><b>Dúvidas</b><span>Problemas comuns</span></span></a>
+</div></div>
+
+<main>
+
+<!-- 1 -->
+<section class="cap" id="papeis">
+  <div class="cab"><div class="num" style="background:#36573B;color:#36573B"><span style="color:#fff">1</span></div><div>
+    <div class="kicker" style="color:#36573B">Antes de começar</div>
+    <h2>Quem faz o quê</h2>
+    <p>Todo mundo vê a agenda inteira. O que muda de uma pessoa para outra é o que ela pode alterar, e isso é o pastor quem libera.</p>
+  </div></div>
+  <div class="papeis">
+    <div class="papel" style="--c:#8fa08a"><h3>Só vê a agenda</h3><ul><li>Vê tudo</li><li>Filtra e exporta</li><li class="no">Lança eventos</li><li class="no">Aprova choques</li></ul></div>
+    <div class="papel" style="--c:#2E6FB5"><h3>Líder</h3><ul><li>Vê tudo</li><li>Filtra e exporta</li><li>Lança no seu departamento</li><li class="no">Aprova choques</li></ul></div>
+    <div class="papel" style="--c:#B8902F"><h3>Administração</h3><ul><li>Vê tudo</li><li>Filtra e exporta</li><li>Lança em todos</li><li>Aprova choques</li></ul></div>
+    <div class="papel" style="--c:#233021"><h3>Pastor</h3><ul><li>Tudo da Administração</li><li>Libera os acessos</li><li>Vê o Histórico</li><li>Cria links de calendário</li></ul></div>
+  </div>
+  <div class="cores">
+    <span style="--c:#36573B">Datas fixas</span><span style="--c:#5B4B2A">Conselho</span><span style="--c:#B8902F">Liderança</span><span style="--c:#8E6C4E">Acolhimento</span><span style="--c:#7A3E8E">Adoradora</span><span style="--c:#E07FA0">Baby</span><span style="--c:#8C2F39">Casais</span><span style="--c:#6B7280">Cursos</span><span style="--c:#4F46A5">Eventos</span><span style="--c:#C2417E">Feminina</span><span style="--c:#D9822B">IDE</span><span style="--c:#2E9E6E">Inclusão</span><span style="--c:#2E6FB5">Jovem</span><span style="--c:#E0AA1F">Kids</span><span style="--c:#A0527A">Louvor</span><span style="--c:#0F5A6B">Masculina</span><span style="--c:#3E5C76">Multimídia</span><span style="--c:#6D8F3A">Recepção</span><span style="--c:#2F7F7A">Samaritana</span><span style="--c:#C0553A">Teatro</span><span style="--c:#0098A8">Teens</span>
+  </div>
+  <div class="av dica"><span class="t">Dica</span>Cada departamento tem a sua cor, e ela aparece em todas as telas. Em pouco tempo você reconhece o evento só pela cor.</div>
+</section>
+
+<!-- 2 -->
+<section class="cap" id="entrar">
+  <div class="cab"><div class="num" style="background:#B8902F;color:#B8902F"><span style="color:#fff">2</span></div><div>
+    <div class="kicker" style="color:#9A7417">Primeiro acesso</div>
+    <h2>Entrar na agenda</h2>
+    <p>Não existe senha. Você digita o seu e-mail e recebe um link de entrada.</p>
+  </div></div>
+  <div class="duo fone-lado">
+    <div>
+      <div class="av imp"><span class="t">Importante</span>Antes do primeiro acesso, o pastor precisa cadastrar o seu e-mail na agenda.</div>
+      <ol class="passos" style="--c:#B8902F">
+        <li>Abra <b>seara-viva-agenda.vercel.app</b> no celular ou no computador.</li>
+        <li>Na caixa <b>Entrar na agenda</b>, digite o seu e-mail, o mesmo que você passou ao pastor.</li>
+        <li>Toque em <span class="btnz">Receber link</span>.</li>
+        <li>Abra o seu e-mail. Chega uma mensagem com o link de entrada.</li>
+        <li>Toque no link. A agenda abre já conectada.</li>
+      </ol>
+      <div class="av cuidado"><span class="t">Cuidado</span>Abra o link <b>no mesmo aparelho</b> em que você pediu. Ele vale por <b>1 hora</b> e funciona só uma vez. Passou do prazo? É só pedir outro.</div>
+      <div class="av dica"><span class="t">Dica</span>O e-mail não chegou em 2 minutos? Olhe na caixa de <b>spam</b> ou <b>lixo eletrônico</b>.</div>
+    </div>
+    <figure><div class="cel"><img src="/tutorial-img/01m_login.webp" alt="Tela Entrar na agenda, com o campo de e-mail e o botão Receber link" width="585" height="1140" loading="lazy"></div><figcaption>A tela de entrada: digite o e-mail e toque em Receber link.</figcaption></figure>
+  </div>
+
+  <div class="duo inv fone-lado" style="margin-top:50px">
+    <div>
+      <h3 class="mm" style="font-size:28px;margin-bottom:12px">Apareceu “Olá!”?</h3>
+      <p style="margin-top:0">Essa tela aparece quando o seu e-mail ainda não está cadastrado. Toque em <span class="btnz">Pedir acesso</span>, escolha o seu departamento e envie. O pedido chega para o pastor, e ele libera.</p>
+      <h3 class="mm" style="font-size:28px;margin:34px 0 12px">Nas próximas vezes</h3>
+      <p style="margin-top:0">O aparelho fica conectado. É só abrir o site, sem pedir link de novo.</p>
+      <div class="av info"><span class="t">Quando pedir um link novo</span>Só se você trocar de aparelho ou de navegador, limpar os dados do navegador ou tocar em <span class="btnz o">Sair</span>.</div>
+      <div class="av dica"><span class="t">Dica · vire um aplicativo</span><b>iPhone:</b> no Safari, toque em Compartilhar → <b>Adicionar à Tela de Início</b>.<br><b>Android:</b> no Chrome, toque nos três pontinhos → <b>Adicionar à tela inicial</b>.</div>
+    </div>
+    <figure><div class="cel"><img src="/tutorial-img/02_sem_acesso.webp" alt="Tela Olá! avisando que o e-mail ainda não tem acesso" width="585" height="1140" loading="lazy"></div><figcaption>Sem cadastro, aparece esta tela com o botão Pedir acesso.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="cap" id="ver">
+  <div class="cab"><div class="num" style="background:#2E6FB5;color:#2E6FB5"><span style="color:#fff">3</span></div><div>
+    <div class="kicker" style="color:#2E6FB5">Consultar</div>
+    <h2>Ver a agenda</h2>
+    <p>Quatro abas no alto da tela mostram a agenda de jeitos diferentes. Toque em qualquer evento para ver os detalhes.</p>
+  </div></div>
+  <div class="abas">
+    <div class="aba" style="--c:#36573B"><i></i><b>Ano</b><span>Os 12 meses de uma vez. A visão geral do ano.</span></div>
+    <div class="aba" style="--c:#2E6FB5"><i></i><b>Mês</b><span>O calendário do mês, com os eventos em cada dia.</span></div>
+    <div class="aba" style="--c:#7A3E8E"><i></i><b>Lista</b><span>Tudo em ordem de data, com horário e local.</span></div>
+    <div class="aba" style="--c:#C0553A"><i></i><b>Pendências</b><span>O que espera aprovação e o que precisa conferir.</span></div>
+  </div>
+  <figure><div class="tela"><div class="tb"><i></i><i></i><i></i><span>seara-viva-agenda.vercel.app</span></div><img src="/tutorial-img/03_ano.webp" alt="Vista Ano da agenda, com os meses e as bolinhas coloridas dos eventos" width="1400" height="678" loading="lazy"></div><figcaption>Vista Ano: cada bolinha colorida é um evento. Toque no dia para ver o que tem.</figcaption></figure>
+
+  <div class="duo" style="margin-top:46px">
+    <figure><div class="tela"><div class="tb"><i></i><i></i><i></i><span>Mês</span></div><img src="/tutorial-img/04_mes.webp" alt="Vista Mês com os eventos dentro de cada dia" width="1400" height="678" loading="lazy"></div><figcaption>Vista Mês: use as setas para trocar de mês e “Hoje” para voltar.</figcaption></figure>
+    <figure><div class="tela"><div class="tb"><i></i><i></i><i></i><span>Lista</span></div><img src="/tutorial-img/05_lista.webp" alt="Vista Lista com os eventos em ordem de data" width="1400" height="678" loading="lazy"></div><figcaption>Vista Lista: ideal para ver os próximos eventos com horário e local.</figcaption></figure>
+  </div>
+
+  <div class="duo" style="margin-top:46px">
+    <div>
+      <h3 class="mm" style="font-size:28px;margin-bottom:14px">Filtrar por departamento</h3>
+      <p style="margin-top:0">Logo abaixo das abas ficam as bolinhas coloridas dos departamentos. Toque nas que você quer ver.</p>
+      <p><span class="btnz o">Todos</span> mostra tudo de novo. <span class="btnz o">Nenhum</span> desmarca todos, para você escolher do zero. Líderes têm também o <span class="btnz o">Só os meus</span>.</p>
+      <h3 class="mm" style="font-size:28px;margin:34px 0 14px">Buscar</h3>
+      <ol class="passos" style="--c:#2E6FB5">
+        <li>Digite uma palavra na <b>caixa dourada</b>: o nome do evento, o local ou o departamento.</li>
+        <li>Toque em <span class="btnz">Buscar</span> ou aperte Enter.</li>
+        <li>Os resultados aparecem na Lista. <span class="btnz o">Limpar busca</span> volta ao normal.</li>
+      </ol>
+    </div>
+    <figure><div class="tela"><div class="tb"><i></i><i></i><i></i><span>Busca: “Encontro”</span></div><img src="/tutorial-img/06_busca.webp" alt="Resultado da busca pela palavra Encontro" width="1400" height="678" loading="lazy"></div><figcaption>Busca por “Encontro”: só os eventos com essa palavra.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="cap" id="lancar">
+  <div class="cab"><div class="num" style="background:#7A3E8E;color:#7A3E8E"><span style="color:#fff">4</span></div><div>
+    <div class="kicker" style="color:#7A3E8E">Para líderes</div>
+    <h2>Lançar, alterar e excluir</h2>
+    <p>Quem só vê a agenda não tem esses botões. O líder lança e altera somente os eventos do próprio departamento.</p>
+  </div></div>
+  <div class="duo">
+    <div>
+      <h3 class="mm" style="font-size:28px;margin-bottom:14px">Lançar um evento novo</h3>
+      <ol class="passos" style="--c:#7A3E8E">
+        <li>Toque em <span class="btnz">+ Novo evento</span>, no alto da tela.</li>
+        <li>Escolha o <b>departamento</b>.</li>
+        <li>Preencha o <b>nome</b>, a <b>data</b>, o <b>início</b> e o <b>término</b> (ou marque “Dia todo”) e o <b>local</b>.</li>
+        <li>O evento se repete? Use <b>Repetir</b>: toda semana, a cada 15 dias ou todo mês, e diga até quando.</li>
+        <li>Toque em <span class="btnz">Salvar</span>.</li>
+      </ol>
+      <div class="av dica"><span class="t">Dica</span>Na aba Mês, toque no dia e depois em <span class="btnz">+ Novo evento neste dia</span>. A data já vem preenchida.</div>
+      <div class="av cuidado"><span class="t">Cuidado</span>Sempre informe o <b>horário de término</b> e o <b>local certo</b>. É com eles que a agenda descobre se o seu evento choca com o de outro departamento.</div>
+    </div>
+    <figure><div class="janela alto"><img src="/tutorial-img/08_novo.webp" alt="Janela Novo evento com departamento, nome, data, horários e local" width="1280" height="1552" loading="lazy"></div><figcaption>A janela Novo evento, preenchida.</figcaption></figure>
+  </div>
+
+  <div class="duo inv" style="margin-top:50px">
+    <div>
+      <h3 class="mm" style="font-size:28px;margin-bottom:14px">Alterar ou excluir</h3>
+      <ol class="passos" style="--c:#7A3E8E">
+        <li>Toque no evento.</li>
+        <li><span class="btnz">Editar</span> para mudar alguma informação e depois <span class="btnz">Salvar</span>.</li>
+        <li><span class="btnz r">Excluir</span> tira o evento da agenda. Confirme.</li>
+        <li><span class="btnz o">Duplicar</span> faz uma cópia, para lançar outro parecido em outra data.</li>
+      </ol>
+      <div class="av imp"><span class="t">Viu “Conferir”?</span>Revise as informações do evento. Se estiver tudo certo, toque em <span class="btnz o">Está certo, marcar como conferido</span>.</div>
+    </div>
+    <figure><div class="janela"><img src="/tutorial-img/07_evento.webp" alt="Detalhes de um evento: departamento, quando, horário e local" width="1280" height="528" loading="lazy"></div><figcaption>Ao tocar num evento, aparecem os detalhes. Os botões de editar ficam embaixo.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="cap" id="choques">
+  <div class="cab"><div class="num" style="background:#C0553A;color:#C0553A"><span style="color:#fff">5</span></div><div>
+    <div class="kicker" style="color:#C0553A">Organização</div>
+    <h2>Choques e aprovação</h2>
+    <p>A agenda avisa sozinha quando dois departamentos marcam o mesmo espaço no mesmo horário. Aí quem decide é o pastor.</p>
+  </div></div>
+  <div class="fluxo">
+    <div class="p"><b>Você salva</b><span>um evento que usa o mesmo espaço e horário de outro departamento</span></div>
+    <div class="s">→</div>
+    <div class="p"><b>Fica aguardando</b><span>o evento entra em Pendências</span><br><span class="st" style="background:var(--imp-bg);color:var(--imp)">Aguardando aprovação</span></div>
+    <div class="s">→</div>
+    <div class="p"><b>O pastor decide</b><span>aprova, libera os dois juntos ou recusa com o motivo</span><br><span class="st" style="background:var(--dica-bg);color:var(--dica)">Confirmado</span> <span class="st" style="background:var(--cuidado-bg);color:var(--cuidado)">Recusado</span></div>
+  </div>
+  <div class="duo">
+    <div>
+      <div class="av info"><span class="t">Como a agenda decide</span>Eventos em <b>Toda Igreja</b> chocam com qualquer espaço da Seara Viva. Eventos <b>Externos</b> ou <b>Online</b> nunca chocam. Evento sem choque é confirmado na hora.</div>
+      <div class="av cuidado"><span class="t">Cuidado · alteração</span>Se você muda um evento já confirmado e a mudança cria um choque, ela fica como <b>Alteração pendente</b>. Até o pastor aprovar, <b>vale o horário antigo</b>.</div>
+      <div class="av dica"><span class="t">Foi recusado?</span>O motivo aparece no evento. Ajuste a data, o horário ou o local e salve de novo.</div>
+    </div>
+    <figure><div class="tela"><div class="tb"><i></i><i></i><i></i><span>Pendências</span></div><img src="/tutorial-img/09_pendencias.webp" alt="Aba Pendências mostrando a lista de choques na agenda" width="1400" height="678" loading="lazy"></div><figcaption>Aba Pendências: os choques aparecem lado a lado, com as datas em que se repetem.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="cap" id="exportar">
+  <div class="cab"><div class="num" style="background:#0F5A6B;color:#0F5A6B"><span style="color:#fff">6</span></div><div>
+    <div class="kicker" style="color:#0F5A6B">Levar para fora</div>
+    <h2>Exportar PDF, Excel e calendário</h2>
+    <p>Escolha um, vários ou todos os departamentos e baixe no formato que precisar.</p>
+  </div></div>
+  <div class="duo">
+    <div>
+      <ol class="passos" style="--c:#0F5A6B">
+        <li>Toque em <span class="btnz o">Exportar</span>, no alto da tela.</li>
+        <li>Marque os <b>departamentos</b> e, no PDF, os <b>meses</b>.</li>
+        <li>Se quiser, marque <b>Só de hoje em diante</b> ou <b>Incluir os que aguardam aprovação</b>.</li>
+        <li>Escolha o formato.</li>
+      </ol>
+      <div class="formatos">
+        <div class="fmt" style="background:#8C2F39"><b>PDF</b><span>Para imprimir ou mandar no WhatsApp. Um mês por página, numerado.</span></div>
+        <div class="fmt" style="background:#2E7D5B"><b>Excel</b><span>A planilha com todos os eventos escolhidos.</span></div>
+        <div class="fmt" style="background:#2E6FB5"><b>.ics</b><span>Arquivo para importar no Google Agenda ou no iPhone.</span></div>
+      </div>
+      <div class="av cuidado"><span class="t">Cuidado</span>O arquivo <b>.ics</b> é uma foto daquele momento: se a agenda mudar, ele não se atualiza. Para a agenda viva no celular, use o <a href="#celular">link de calendário</a>.</div>
+    </div>
+    <figure><div class="janela alto"><img src="/tutorial-img/10_exportar.webp" alt="Janela Exportar a agenda com os departamentos e meses marcados" width="1280" height="1552" loading="lazy"></div><figcaption>Janela Exportar: marque os departamentos e os meses.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="cap" id="celular">
+  <div class="cab"><div class="num" style="background:#0098A8;color:#0098A8"><span style="color:#fff">7</span></div><div>
+    <div class="kicker" style="color:#007f8c">Sempre atualizada</div>
+    <h2>A agenda no calendário do celular</h2>
+    <p>Com o link de calendário, os eventos aparecem no Google Agenda ou no calendário do iPhone, e as mudanças chegam sozinhas.</p>
+  </div></div>
+  <div class="duo">
+    <div>
+      <ol class="passos" style="--c:#0098A8">
+        <li>Peça o link ao pastor. Ele cria um link só seu, com os departamentos que você acompanha, e manda pelo WhatsApp.</li>
+                <li><b>iPhone:</b> toque no link, depois em <b>Assinar</b>, e confirme.</li>
+        <li><b>Android (Google Agenda):</b> no computador, abra <b>calendar.google.com</b> → <b>Outras agendas (+)</b> → <b>Do URL</b> → cole o link. Ele aparece sozinho no celular.</li>
+        <li>Pronto. Os eventos aparecem com o nome do departamento.</li>
+      </ol>
+      <div class="av dica"><span class="t">Dica</span>Se você já entra na agenda, toque em <span class="btnz o">Meu calendário</span> e depois em <span class="btnz o">Assinar neste aparelho</span>.</div>
+      <div class="av info"><span class="t">Paciência</span>As mudanças podem levar algumas horas para aparecer no celular. É o aplicativo de calendário que decide quando atualiza.</div>
+      <div class="av cuidado"><span class="t">Cuidado</span>O link é <b>pessoal</b>. Não repasse. Se ele cair em mãos erradas, o pastor desativa e cria outro.</div>
+    </div>
+    <figure><div class="janela"><img src="/tutorial-img/11_calendario.webp" alt="Janela com o link de calendário e os botões para copiar e assinar" width="1280" height="652" loading="lazy"></div><figcaption>O link de calendário, com a mensagem pronta para o WhatsApp.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="cap" id="duvidas">
+  <div class="cab"><div class="num" style="background:#C2417E;color:#C2417E"><span style="color:#fff">8</span></div><div>
+    <div class="kicker" style="color:#C2417E">Deu algo errado?</div>
+    <h2>Dúvidas comuns</h2>
+    <p>Toque na pergunta para ver a resposta.</p>
+  </div></div>
+  <details><summary>O e-mail com o link não chegou</summary><p>Espere 2 minutos e olhe no spam. Confira se digitou o e-mail certo. Se pediu vários seguidos, espere alguns minutos e peça de novo.</p></details>
+  <details><summary>O link diz que expirou ou é inválido</summary><p>O link vale 1 hora e funciona uma vez só. Peça outro na tela de entrada.</p></details>
+  <details><summary>Abri o link e voltei para a tela de entrada</summary><p>Abra o link no mesmo aparelho e no mesmo navegador em que você pediu.</p></details>
+  <details><summary>Aparece que eu não tenho acesso</summary><p>O seu e-mail ainda não está cadastrado. Toque em Pedir acesso ou fale com o pastor.</p></details>
+  <details><summary>Não aparece o botão + Novo evento</summary><p>O seu acesso é só de leitura. Se você é líder, fale com o pastor.</p></details>
+  <details><summary>Não consigo editar um evento</summary><p>Você só edita os eventos do seu departamento.</p></details>
+  <details><summary>Meu evento ficou “Aguardando aprovação”</summary><p>Ele choca com outro departamento no mesmo espaço e horário. Espere a decisão do pastor.</p></details>
+  <details><summary>Quero entrar com outro e-mail</summary><p>Toque em Sair e entre de novo com o outro e-mail.</p></details>
+</section>
+
+<!-- pastor -->
+<section class="pastor" id="pastor">
+  <div class="cab"><div class="num" style="background:var(--am);color:var(--am)"><span style="color:#233021">★</span></div><div>
+    <div class="kicker" style="color:var(--d)">Só para o pastor</div>
+    <h2>Acessos, pendências e histórico</h2>
+    <p>As abas Acessos e Histórico aparecem só no login do pastor.</p>
+  </div></div>
+  <div class="duo">
+    <div>
+      <h3 class="mm" style="font-size:26px;color:#fff;margin-bottom:14px">Cadastrar uma pessoa</h3>
+      <ol class="passos" style="--c:#EDB84F">
+        <li>Abra <b>Acessos</b> e toque em <span class="btnz">+ Adicionar pessoa</span>.</li>
+        <li>Digite o <b>e-mail</b> que a pessoa vai usar e o <b>nome</b>.</li>
+        <li>Escolha o papel. Para <b>Líder</b>, marque só o departamento dela.</li>
+        <li>Se quiser, marque <b>Criar também o link de calendário</b>.</li>
+        <li>Toque em <span class="btnz">Salvar acesso</span> e mande para a pessoa o endereço da agenda e este guia.</li>
+      </ol>
+      <div class="av imp" style="color:var(--tx)"><span class="t">Importante</span>Salvar não envia nada sozinho. Quem avisa a pessoa é o senhor.</div>
+    </div>
+    <figure><div class="janela alto"><img src="/tutorial-img/12_acessos.webp" alt="Janela Adicionar pessoa com e-mail, nome, papel e departamentos" width="1280" height="1552" loading="lazy"></div><figcaption style="color:#c4ccbb">Janela Adicionar pessoa.</figcaption></figure>
+  </div>
+  <div class="mini">
+    <div><b>Links de calendário</b><span>“Ver e enviar” → “Copiar mensagem pronta” para colar no WhatsApp. “Desativar” corta o link na hora.</span></div>
+    <div><b>Pendências</b><span>Aprove ou recuse com motivo. Se os dois eventos podem acontecer juntos, use “Liberar”.</span></div>
+    <div><b>Histórico</b><span>Registra quem criou, alterou, excluiu, aprovou ou recusou cada evento, com data e hora.</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <b>seara viva</b>
+  Agenda 2027 · <a href="/">seara-viva-agenda.vercel.app</a><br>Dúvidas? Fale com o pastor.
+</footer>
+</body>
+</html>
