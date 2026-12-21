@@ -73,7 +73,7 @@ header svg.trigo{position:absolute;right:-40px;top:-30px;width:360px;opacity:.07
     <a href="#mes" data-v="mes">Mês</a>
     <a href="#lista" data-v="lista">Lista</a>
     <a href="#pendencias" data-v="pendencias">Pendências <span class="n" id="nPend" hidden></span></a>
-    <a href="#historico" data-v="historico">Histórico</a>
+    <a href="#historico" data-v="historico" id="tabHist" hidden>Histórico</a>
     <a href="#acessos" data-v="acessos" id="tabAcc" hidden>Acessos <span class="n" id="nPed" hidden></span></a>
   </nav>
 </header>
@@ -330,7 +330,7 @@ function topo(){
  $("#bSair").hidden=!S.sessao;
  $("#bCal").hidden=!S.me.papel;
  $("#bPedir").hidden=!(S.me.uid&&!isAdmin()&&!S.me.deps.length&&!S.ped.has(S.me.email));
- $("#tabAcc").hidden=!S.me.owner;
+ $("#tabAcc").hidden=!S.me.owner;$("#tabHist").hidden=!S.me.owner;
  const np=pendentes().length;const nP=$("#nPend");nP.hidden=!np;nP.textContent=np;
  const nd=$("#nPed");nd.hidden=!S.ped.size||!S.me.owner;nd.textContent=S.ped.size;
  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===S.view));
@@ -443,6 +443,7 @@ function vPend(){
  return h}
 
 function vHist(){
+ if(!S.me.owner)return `<div class="vazio">Somente o pastor vê o histórico.</div>`;
  const hs=S.hist.filter(x=>!x.dep||S.filt.has(x.dep));
  if(!hs.length)return `<div class="sec"><h2>Histórico</h2></div><div class="vazio">As alterações feitas na agenda aparecem aqui.</div>`;
  return `<div class="sec"><h2>Histórico</h2><span>últimas ${hs.length} alterações</span></div><div class="hist">${hs.map(x=>{const d=new Date(x.quando);return `<div class="hi"><time>${d.getDate()}/${pad(d.getMonth()+1)}/${d.getFullYear()}<br>${pad(d.getHours())}:${pad(d.getMinutes())}</time><div><span class="q" data-nome="${esc(x.quem||"")}"></span> ${esc(x.acao)} <b>${esc(x.titulo||"")}</b>${x.dep?` <span class="depBadge" style="--c:${dep(x.dep).cor};font-size:12px;padding:2px 8px"><i></i>${esc(dep(x.dep).nome)}</span>`:""}${(x.mudancas||[]).length?`<div class="ch">${x.mudancas.map(([l,a,b])=>`${esc(l)}: ${esc(fv(l,a))} → ${esc(fv(l,b))}`).join(" · ")}</div>`:""}${x.motivo?`<div class="ch">Motivo: ${esc(x.motivo)}</div>`:""}</div></div>`}).join("")}</div>`}

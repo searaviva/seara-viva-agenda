@@ -406,7 +406,7 @@ drop policy if exists eventos_apagar on public.eventos;
 create policy eventos_apagar on public.eventos for delete to authenticated using (public.pode_dep(dep));
 
 drop policy if exists historico_ler on public.historico;
-create policy historico_ler on public.historico for select to authenticated using (public.tem_acesso());
+create policy historico_ler on public.historico for select to authenticated using (public.is_pastor());
 
 drop policy if exists pedidos_meu on public.pedidos;
 create policy pedidos_meu on public.pedidos for insert to authenticated
