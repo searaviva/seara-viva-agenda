@@ -1,0 +1,6 @@
+build/
+test/
+dist/
+node_modules/
+.vercel
+supabase/seed*.sql
