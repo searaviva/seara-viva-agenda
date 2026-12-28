@@ -24,3 +24,10 @@ Desativar o link no app faz a agenda sumir do celular de quem assinou.
 - `index.html` — o app.
 - `api/cal.js` — gera o calendário assinável. `api/ping.js` — mantém o Supabase acordado (cron diário da Vercel).
 - `supabase/schema.sql` — banco, regras e funções. A carga inicial dos eventos não fica no repositório.
+
+## Contratos do 9º Encontro de Casais 2027 (`/contratos`)
+Contrato online: cada casal recebe um link exclusivo (`/contratos/c/<código>`), preenche a ficha, escolhe o pagamento e os dois assinam na tela. O PDF assinado fica disponível no mesmo link.
+- `contratos/admin/` — painel do pastor (mesmo login por e-mail da agenda; acesso pela tabela `ct_admins`).
+- `contratos/v/` — verificação pública pelo código impresso no PDF.
+- `contratos/assets/contrato.js` — texto do contrato (versão base de 28/12/2026). CPF do representante, conta e contatos vêm do banco (`ct_config`), não ficam no código. Mudou o texto? Atualize também `ct_config.contrato_versao`.
+- `supabase/contratos.sql` — tabelas `ct_*`, regras e funções. O casal só acessa o próprio contrato pelas funções com o código do link; ninguém anônimo lê as tabelas.

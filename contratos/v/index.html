@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar contrato · Seara Viva</title><link rel="icon" href="/contratos/assets/logo-verde.png"><link rel="stylesheet" href="/contratos/assets/style.css"></head>
+<body><header class="topo"><img src="/contratos/assets/logo-dourado.png" alt="Ministério Seara Viva"><div class="t">Verificação de contrato</div></header>
+<main class="wrap"><div class="card"><h2>Verificar um contrato</h2><p class="sub">Digite o código de verificação que aparece no rodapé do PDF.</p>
+<div style="display:flex;gap:8px"><input class="inp" id="cod" placeholder="Ex.: A1B2-C3D4" style="text-transform:uppercase"><button class="btn pri" id="ver">Verificar</button></div><div id="res" style="margin-top:14px"></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/contratos/assets/comum.js"></script><script src="/contratos/assets/contrato.js"></script>
+<script>
+const C=Contrato, res=document.getElementById('res'), inp=document.getElementById('cod');
+async function ver(){ const c=inp.value.trim(); if(!c) return; res.innerHTML='<div class="spinner"></div>';
+ const {data,error}=await sb.rpc('ct_verificar',{p_codigo:c});
+ if(error) return res.innerHTML='<div class="alerta erro">'+C.esc(U.erroMsg(error))+'</div>';
+ if(!data.valido) return res.innerHTML='<div class="alerta erro"><b>Código não encontrado.</b> Confira se digitou corretamente.</div>';
+ res.innerHTML = data.situacao==='cancelado' ? '<div class="alerta erro"><b>Contrato cancelado.</b> '+C.esc(data.casal)+'</div>'
+  : '<div class="alerta ok"><b>Contrato válido e assinado.</b><br>'+C.esc(data.evento)+'<br>Casal: '+C.esc(data.casal)+'<br>Data do contrato: '+C.esc(C.dataBR(data.data_contrato))+'<br>Assinado em: '+C.esc(C.dataHora(data.assinado_em))+'<br><span class="mono">SHA-256: '+C.esc(data.doc_hash)+'</span></div>'; }
+document.getElementById('ver').onclick=ver; inp.onkeydown=e=>{if(e.key==='Enter')ver()};
+const q=new URLSearchParams(location.search).get('c'); if(q){inp.value=q; ver();}
+</script></body></html>
