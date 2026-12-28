@@ -302,6 +302,9 @@
     const bloco = (k, n) => `<div class="card"><h2>Testemunha ${n}</h2>
       ${cfg[k + "_casal"] ? `<div class="alerta info">Vinculada ao contrato de ${C.esc(porId(cfg[k + "_casal"])?.nome || "um casal")} (${cfg[k + "_papel"]}). A assinatura vem desse contrato e se atualiza sozinha se ele for assinado de novo.</div>` : ""}
       ${cfg[k + "_assinatura"] ? `<div class="alerta ok">Assinou em ${C.esc(C.dataHora(cfg[k + "_assinado_em"]))}.</div><img src="${cfg[k + "_assinatura"]}" style="max-height:70px">` : ""}
+      <div class="ct-box" style="margin-bottom:12px"><b>Usar a assinatura de quem já assinou o próprio contrato</b>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><select class="inp" id="${k}_usar" style="max-width:420px"><option value="">Escolha a pessoa…</option>${assin.map((a) => `<option value="${a.id}">${C.esc(a.nome)} (${a.papel})</option>`).join("")}</select>
+        <button class="btn ouro peq" id="usar_${k}">Usar esta assinatura</button></div></div>
       <div class="grid"><div><label class="f">Nome completo</label><input class="inp" id="${k}_nome" value="${C.esc(cfg[k + "_nome"] || "")}"></div><div><label class="f">CPF</label><input class="inp" id="${k}_cpf" value="${C.esc(C.cpfFmt(cfg[k + "_cpf"] || ""))}"></div></div>
       <p class="dica">A testemunha assina abaixo, neste aparelho. A assinatura entra em todos os contratos.</p>
       <div class="pad-box" id="pad_${k}"><canvas></canvas><div class="base"></div><div class="ph">assinatura da testemunha ${n}</div></div>
@@ -319,6 +322,15 @@
         if (!pad.vazio()) { upd[k + "_assinatura"] = pad.png(); upd[k + "_assinado_em"] = new Date().toISOString(); }
         else if (!cfg[k + "_assinatura"]) return U.toast("Falta a assinatura da testemunha");
         const r = await sb.from("ct_config").update(upd).eq("id", 1); if (r.error) return U.toast(U.erroMsg(r.error));
+        await carregar(); render(); U.toast("Testemunha salva");
+      };
+      $(`#usar_${k}`).onclick = async () => {
+        const a = assin.find((x) => String(x.id) === $(`#${k}_usar`).value);
+        if (!a) return U.toast("Escolha a pessoa");
+        if (!confirm(`Usar a assinatura de ${a.nome.trim()} como testemunha ${k.slice(1)} em todos os contratos?`)) return;
+        const r = await sb.from("ct_config").update({ [k + "_nome"]: a.nome.trim(), [k + "_cpf"]: a.cpf, [k + "_assinatura"]: a.imagem, [k + "_assinado_em"]: a.assinado_em, atualizado_em: new Date().toISOString() }).eq("id", 1);
+        if (r.error) return U.toast(U.erroMsg(r.error));
+        await sb.rpc("ct_admin_log", { p_id: a.casal_id, p_acao: `Testemunha ${k.slice(1)} definida`, p_detalhe: a.nome.trim() });
         await carregar(); render(); U.toast("Testemunha salva");
       };
       $(`#rem_${k}`).onclick = async () => {
