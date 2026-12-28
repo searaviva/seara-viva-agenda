@@ -77,7 +77,8 @@
         <span style="flex:1"></span>
         <button class="btn pri peq" id="novo">+ Novo casal</button>
         <button class="btn sec peq" id="csv">⬇ Planilha (Excel)</button>
-        <button class="btn sec peq" id="hotel">⬇ Lista para o hotel</button>
+        <button class="btn sec peq" id="hotel">⬇ Lista para o hotel (PDF)</button>
+        <button class="btn sec peq" id="hotel2">⬇ Lista completa (PDF)</button>
       </div>
       <div class="card" style="padding:0;overflow:auto"><table class="lista"><tr><th>#</th><th>Casal</th><th>Convidado por</th><th>Situação</th><th>Pagamento</th><th>Atualizado</th><th>Ações</th></tr>
       ${lista.map((c) => `<tr>
@@ -98,7 +99,8 @@
     $("#fsit").onchange = (e) => { fSit = e.target.value; abaCasais(); };
     $("#novo").onclick = () => editar(null);
     $("#csv").onclick = exportarCSV;
-    $("#hotel").onclick = exportarHotel;
+    $("#hotel").onclick = (e) => listaHotel(false, e.currentTarget);
+    $("#hotel2").onclick = (e) => listaHotel(true, e.currentTarget);
     $$("[data-copiar]").forEach((b) => (b.onclick = async () => { const c = porId(b.dataset.copiar); await navigator.clipboard.writeText(link(c)); U.toast("Link copiado: " + c.nome); }));
     $$("[data-zap]").forEach((b) => (b.onclick = () => zap(porId(b.dataset.zap))));
     $$("[data-pdf]").forEach((b) => (b.onclick = () => pdfCasal(porId(b.dataset.pdf), b)));
@@ -194,11 +196,49 @@
         c.pagamento?.forma ? C.descreverPagamento(c.pagamento, cfg).resumo : "", C.dataBR(c.data_contrato), c.codigo, c.obs]; });
     baixar("Contratos 9º Encontro de Casais 2027.csv", csv([cab, ...lin]));
   }
-  function exportarHotel() {
-    const lin = [["Apto", "Nome completo", "CPF", "Data de nascimento", "Restrição alimentar / saúde"]];
-    let n = 0;
-    casais.filter((c) => c.situacao === "assinado").forEach((c) => { n++; ["esposo", "esposa"].forEach((p) => { const x = c.dados[p]; lin.push([n, x.nome, C.cpfFmt(x.cpf), C.dataBR(x.nascimento), x.restricao]); }); });
-    baixar("Lista de hóspedes - 9º Encontro de Casais 2027.csv", csv(lin));
+  // Listas para o hotel em PDF (só contratos assinados, em ordem alfabética)
+  async function listaHotel(completa, botao) {
+    const ass = casais.filter((c) => c.situacao === "assinado").sort((a, b) => norm(a.dados.esposo.nome).localeCompare(norm(b.dados.esposo.nome)));
+    if (!ass.length) return U.toast("Ainda não há contratos assinados");
+    if (botao) botao.disabled = true;
+    try {
+      const r = await fetch("/contratos/assets/logo-verde.png"), blob = await r.blob();
+      const logo = await new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(blob); });
+      const G = "#233021", SAND = "#F6F0E2", GREY = "#6B6455";
+      const cam = (x) => (x.camiseta === "outro" ? x.camiseta_outro || "outro" : x.camiseta || "");
+      const th = (t) => ({ text: t, bold: true, color: "#fff", fillColor: G, fontSize: 8.5 });
+      const td = (t, o = {}) => ({ text: t || "", fontSize: completa ? 8.5 : 9, ...o });
+      const head = completa
+        ? ["Apto", "Nome completo", "CPF", "Nascimento", "Camiseta", "Calçado", "Data de casamento", "Restrição alimentar / saúde"].map(th)
+        : ["Apto", "Nome completo", "CPF", "Data de nascimento", "Restrição alimentar / saúde"].map(th);
+      const body = [head];
+      ass.forEach((c, k) => {
+        const fill = k % 2 ? SAND : null;
+        ["esposo", "esposa"].forEach((p, i) => {
+          const x = c.dados[p] || {};
+          const apto = i === 0 ? td(String(k + 1), { rowSpan: 2, alignment: "center", bold: true, fillColor: fill }) : {};
+          const linha = [apto, td(x.nome, { fillColor: fill }), td(C.cpfFmt(x.cpf), { fillColor: fill }), td(C.dataBR(x.nascimento), { fillColor: fill })];
+          if (completa) linha.push(td(cam(x), { alignment: "center", fillColor: fill }), td(x.calcado, { alignment: "center", fillColor: fill }),
+            i === 0 ? td(C.dataBR(c.dados.casal?.casamento), { rowSpan: 2, alignment: "center", fillColor: fill }) : {});
+          linha.push(td(x.restricao, { fillColor: fill }));
+          body.push(linha);
+        });
+      });
+      const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+      const titulo = completa ? "Lista completa de hóspedes" : "Lista de hóspedes para o hotel";
+      const doc = {
+        pageSize: "A4", pageOrientation: completa ? "landscape" : "portrait", pageMargins: [36, 70, 36, 44],
+        defaultStyle: { font: "Roboto", fontSize: 9, color: "#26302A" },
+        info: { title: titulo + " - 9º Encontro de Casais 2027", author: "Ministério Seara Viva" },
+        header: () => ({ margin: [36, 20, 36, 0], columns: [{ image: logo, width: 110 }, { stack: [
+          { text: titulo.toUpperCase(), bold: true, color: G, fontSize: 11, alignment: "right" },
+          { text: "9º Encontro de Casais 2027 · 03 a 05/12/2027 · Quinta Santa Bárbara Eco Resort, Pirenópolis-GO", fontSize: 7.5, color: GREY, alignment: "right" }] }] }),
+        footer: (cur, tot) => ({ margin: [36, 12, 36, 0], columns: [{ text: `Gerada em ${hoje} · ${ass.length} casais · ${ass.length * 2} hóspedes · contém dados pessoais (LGPD): uso restrito ao hotel e à organização`, fontSize: 7, color: GREY }, { text: `Página ${cur} de ${tot}`, alignment: "right", fontSize: 7, color: GREY }] }),
+        content: [{ table: { headerRows: 1, dontBreakRows: true, widths: completa ? [30, "*", 78, 62, 48, 44, 70, 150] : [30, "*", 80, 75, 150], body },
+          layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => "#D9CBB0", vLineColor: () => "#D9CBB0", paddingTop: () => 3, paddingBottom: () => 3 } }],
+      };
+      pdfMake.createPdf(doc).download(`${titulo} - 9º Encontro de Casais 2027.pdf`);
+    } catch (e) { U.toast(U.erroMsg(e), 4000); } finally { if (botao) botao.disabled = false; }
   }
 
   // ------------------------------------------------------------ assinatura do pastor

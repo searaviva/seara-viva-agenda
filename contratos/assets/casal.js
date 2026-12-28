@@ -76,7 +76,7 @@
         ${campo("casal", "casamento", "Data de casamento", "date", { max: ct.hoje })}
         ${campo("casal", "membro", "São membros da Seara Viva?", "radio", { opcoes: [["sim", "Sim"], ["nao", "Não"]] })}
         <div class="campo full ${c.membro === "nao" ? "" : "oculto"}" data-campo="casal__igreja" id="box_igreja"><label class="f">Igreja que frequentam <span class="req">*</span></label><input class="inp" data-g="casal" data-k="igreja" value="${C.esc(c.igreja || "")}" placeholder="Nome da igreja (ou 'Nenhuma')"><div class="msg"></div></div>
-        ${campo("casal", "convidado_por", "Convidados por", "text", { full: true, dica: "Quem convidou vocês para o encontro. Se ninguém, escreva \"Ninguém\"." })}
+        ${campo("casal", "convidado_por", "Convidados por", "text", { full: true, opcional: true, ph: "Opcional", dica: "Quem convidou vocês para o encontro (opcional)." })}
         ${campo("casal", "emerg_nome", "Contato de emergência: nome", "text")}
         ${campo("casal", "emerg_parentesco", "Parentesco", "text", { ph: "Ex.: irmã, filho" })}
         ${campo("casal", "emerg_tel", "Telefone de emergência", "tel", { mask: "tel", inputmode: "numeric" })}
@@ -138,7 +138,7 @@
       req("casal", "numero", "Número do endereço"); req("casal", "logradouro", "Endereço"); req("casal", "bairro", "Bairro");
       req("casal", "cidade", "Cidade"); req("casal", "uf", "UF"); req("casal", "casamento", "Data de casamento");
       req("casal", "membro", "Se são membros da Seara Viva"); if (c.membro === "nao") req("casal", "igreja", "Igreja que frequentam");
-      req("casal", "convidado_por", "Convidados por"); req("casal", "emerg_nome", "Contato de emergência");
+      req("casal", "emerg_nome", "Contato de emergência");
       req("casal", "emerg_parentesco", "Parentesco do contato de emergência");
       req("casal", "emerg_tel", "Telefone de emergência"); if (c.emerg_tel && U.digitos(c.emerg_tel).length < 10) e.push(["casal__emerg_tel", "Telefone de emergência incompleto"]);
       req("casal", "imagem", "Autorização de uso de imagem");
