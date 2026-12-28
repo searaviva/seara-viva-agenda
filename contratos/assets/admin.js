@@ -72,13 +72,13 @@
   function abaCasais() {
     const lista = emOrdem(casais).filter((c) => (!fSit || c.situacao === fSit) && (!filtro || norm(c.nome + " " + (c.convidado_por || "") + " " + (c.dados?.esposo?.nome || "") + " " + (c.dados?.esposa?.nome || "")).includes(norm(filtro))));
     $("#corpo").innerHTML = `<div class="tools">
-        <input class="inp" id="busca" placeholder="Buscar casal ou quem convidou" style="max-width:300px" value="${C.esc(filtro)}">
-        <select class="inp" id="fsit" style="max-width:220px"><option value="">Todas as situações</option>${Object.entries(SIT).map(([k, t]) => `<option value="${k}" ${fSit === k ? "selected" : ""}>${t}</option>`).join("")}</select>
-        <span style="flex:1"></span>
+        <input class="inp" id="busca" placeholder="Buscar casal ou quem convidou" style="max-width:240px;padding:9px 12px" value="${C.esc(filtro)}">
+        <select class="inp" id="fsit" style="max-width:190px;padding:9px 12px"><option value="">Todas as situações</option>${Object.entries(SIT).map(([k, t]) => `<option value="${k}" ${fSit === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <span style="flex:1;min-width:8px"></span>
         <button class="btn pri peq" id="novo">+ Novo casal</button>
-        <button class="btn sec peq" id="csv">⬇ Planilha (Excel)</button>
-        <button class="btn sec peq" id="hotel">⬇ Lista para o hotel (PDF)</button>
-        <button class="btn sec peq" id="hotel2">⬇ Lista para compras (PDF)</button>
+        <button class="btn sec peq" id="csv">⬇ Planilha Excel</button>
+        <button class="btn sec peq" id="hotel">📄 Lista para o hotel</button>
+        <button class="btn sec peq" id="hotel2">📄 Lista para compras</button>
       </div>
       <div class="card" style="padding:0;overflow:auto"><table class="lista"><tr><th>#</th><th>Casal</th><th>Convidado por</th><th>Situação</th><th>Pagamento</th><th>Atualizado</th><th>Ações</th></tr>
       ${lista.map((c) => `<tr>
@@ -99,8 +99,8 @@
     $("#fsit").onchange = (e) => { fSit = e.target.value; abaCasais(); };
     $("#novo").onclick = () => editar(null);
     $("#csv").onclick = exportarCSV;
-    $("#hotel").onclick = (e) => listaHotel(false, e.currentTarget);
-    $("#hotel2").onclick = (e) => listaHotel(true, e.currentTarget);
+    $("#hotel").onclick = () => listaHotel(false);
+    $("#hotel2").onclick = () => listaHotel(true);
     $$("[data-copiar]").forEach((b) => (b.onclick = async () => { const c = porId(b.dataset.copiar); await navigator.clipboard.writeText(link(c)); U.toast("Link copiado: " + c.nome); }));
     $$("[data-zap]").forEach((b) => (b.onclick = () => zap(porId(b.dataset.zap))));
     $$("[data-pdf]").forEach((b) => (b.onclick = () => pdfCasal(porId(b.dataset.pdf), b)));
@@ -201,11 +201,29 @@
   const emOrdem = (lista) => lista.slice().sort((a, b) => nomeOrdem(a).localeCompare(nomeOrdem(b), "pt-BR"));
 
   // Listas em PDF (só contratos assinados, sempre em ordem alfabética)
-  async function listaHotel(completa, botao) {
+  function listaHotel(completa) {
     const ass = emOrdem(casais.filter((c) => c.situacao === "assinado"));
     if (!ass.length) return U.toast("Ainda não há contratos assinados");
-    if (botao) botao.disabled = true;
-    try {
+    const titulo = completa ? "Lista de Encontristas para compras" : "Lista para o hotel";
+    const bg = modal(`<h2>${titulo}</h2><p class="sub">${ass.length} casais com contrato assinado, em ordem alfabética.</p>
+      <div style="display:grid;gap:10px"><button class="btn pri" data-modo="ver">👁 Visualizar (abre em outra aba)</button><button class="btn sec" data-modo="baixar">⬇ Baixar PDF</button></div>
+      <div class="acoes"><span></span><button class="btn sec" data-fechar>Fechar</button></div>`);
+    bg.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = async () => {
+      const ver = b.dataset.modo === "ver";
+      const janela = ver ? window.open("", "_blank") : null; // abre já no clique para o navegador não bloquear
+      if (janela) janela.document.write('<p style="font-family:sans-serif;padding:20px">Gerando PDF…</p>');
+      b.disabled = true;
+      try {
+        const doc = await montarLista(completa, ass);
+        const pdf = pdfMake.createPdf(doc);
+        if (ver && janela) { const blob = await new Promise((res) => pdf.getBlob(res)); janela.location.href = URL.createObjectURL(blob); } else pdf.download(`${titulo} - 9º Encontro de Casais 2027.pdf`);
+        bg.remove();
+      } catch (e) { if (janela) janela.close(); U.toast(U.erroMsg(e), 4000); b.disabled = false; }
+    }));
+  }
+
+  async function montarLista(completa, ass) {
+    {
       const r = await fetch("/contratos/assets/logo-verde.png"), blob = await r.blob();
       const logo = await new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(blob); });
       const G = "#233021", SAND = "#F6F0E2", GREY = "#6B6455";
@@ -255,8 +273,8 @@
         content: [{ table: { headerRows: 1, dontBreakRows: true, widths, body },
           layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => "#D9CBB0", vLineColor: () => "#D9CBB0", paddingTop: () => 4, paddingBottom: () => 4 } }],
       };
-      pdfMake.createPdf(doc).download(`${titulo} - 9º Encontro de Casais 2027.pdf`);
-    } catch (e) { U.toast(U.erroMsg(e), 4000); } finally { if (botao) botao.disabled = false; }
+      return doc;
+    }
   }
 
   // ------------------------------------------------------------ assinatura do pastor
@@ -282,6 +300,7 @@
 
   function abaTestemunhas() {
     const bloco = (k, n) => `<div class="card"><h2>Testemunha ${n}</h2>
+      ${cfg[k + "_casal"] ? `<div class="alerta info">Vinculada ao contrato de ${C.esc(porId(cfg[k + "_casal"])?.nome || "um casal")} (${cfg[k + "_papel"]}). A assinatura vem desse contrato e se atualiza sozinha se ele for assinado de novo.</div>` : ""}
       ${cfg[k + "_assinatura"] ? `<div class="alerta ok">Assinou em ${C.esc(C.dataHora(cfg[k + "_assinado_em"]))}.</div><img src="${cfg[k + "_assinatura"]}" style="max-height:70px">` : ""}
       <div class="grid"><div><label class="f">Nome completo</label><input class="inp" id="${k}_nome" value="${C.esc(cfg[k + "_nome"] || "")}"></div><div><label class="f">CPF</label><input class="inp" id="${k}_cpf" value="${C.esc(C.cpfFmt(cfg[k + "_cpf"] || ""))}"></div></div>
       <p class="dica">A testemunha assina abaixo, neste aparelho. A assinatura entra em todos os contratos.</p>
