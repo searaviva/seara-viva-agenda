@@ -8,7 +8,7 @@
     },
     {
       "source": "/contratos/c/:token",
-      "destination": "/contratos/c/index.html"
+      "destination": "/contratos/c/"
     }
   ],
   "crons": [
