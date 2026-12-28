@@ -70,7 +70,7 @@
 
   // ------------------------------------------------------------ casais
   function abaCasais() {
-    const lista = casais.filter((c) => (!fSit || c.situacao === fSit) && (!filtro || norm(c.nome + " " + (c.convidado_por || "") + " " + (c.dados?.esposo?.nome || "") + " " + (c.dados?.esposa?.nome || "")).includes(norm(filtro))));
+    const lista = emOrdem(casais).filter((c) => (!fSit || c.situacao === fSit) && (!filtro || norm(c.nome + " " + (c.convidado_por || "") + " " + (c.dados?.esposo?.nome || "") + " " + (c.dados?.esposa?.nome || "")).includes(norm(filtro))));
     $("#corpo").innerHTML = `<div class="tools">
         <input class="inp" id="busca" placeholder="Buscar casal ou quem convidou" style="max-width:300px" value="${C.esc(filtro)}">
         <select class="inp" id="fsit" style="max-width:220px"><option value="">Todas as situações</option>${Object.entries(SIT).map(([k, t]) => `<option value="${k}" ${fSit === k ? "selected" : ""}>${t}</option>`).join("")}</select>
@@ -78,7 +78,7 @@
         <button class="btn pri peq" id="novo">+ Novo casal</button>
         <button class="btn sec peq" id="csv">⬇ Planilha (Excel)</button>
         <button class="btn sec peq" id="hotel">⬇ Lista para o hotel (PDF)</button>
-        <button class="btn sec peq" id="hotel2">⬇ Lista completa (PDF)</button>
+        <button class="btn sec peq" id="hotel2">⬇ Lista para compras (PDF)</button>
       </div>
       <div class="card" style="padding:0;overflow:auto"><table class="lista"><tr><th>#</th><th>Casal</th><th>Convidado por</th><th>Situação</th><th>Pagamento</th><th>Atualizado</th><th>Ações</th></tr>
       ${lista.map((c) => `<tr>
@@ -188,7 +188,7 @@
     const cab = ["Nº", "Casal", "Situação", "Convidado por", "Novo em 2027", "Esposo", "CPF esposo", "Nasc. esposo", "Celular esposo", "E-mail esposo", "Camiseta esposo", "Calçado esposo", "Restrição esposo",
       "Esposa", "CPF esposa", "Nasc. esposa", "Celular esposa", "E-mail esposa", "Camiseta esposa", "Calçado esposa", "Restrição esposa",
       "Endereço", "Cidade", "UF", "CEP", "Casamento", "Membro", "Igreja", "Emergência", "Uso de imagem", "Pagamento", "Data do contrato", "Código", "Observação"];
-    const lin = casais.map((c) => { const e = c.dados?.esposo || {}, a = c.dados?.esposa || {}, k = c.dados?.casal || {}; const cam = (x) => (x.camiseta === "outro" ? x.camiseta_outro : x.camiseta);
+    const lin = emOrdem(casais).map((c) => { const e = c.dados?.esposo || {}, a = c.dados?.esposa || {}, k = c.dados?.casal || {}; const cam = (x) => (x.camiseta === "outro" ? x.camiseta_outro : x.camiseta);
       return [c.numero, c.nome, SIT[c.situacao], k.convidado_por || c.convidado_por, c.foi_2026 === false ? "Sim" : "Não", e.nome, C.cpfFmt(e.cpf), C.dataBR(e.nascimento), e.celular, e.email, cam(e), e.calcado, e.restricao,
         a.nome, C.cpfFmt(a.cpf), C.dataBR(a.nascimento), a.celular, a.email, cam(a), a.calcado, a.restricao,
         [k.logradouro, k.numero, k.complemento, k.bairro].filter(Boolean).join(", "), k.cidade, k.uf, k.cep, C.dataBR(k.casamento), k.membro === "sim" ? "Sim" : k.membro === "nao" ? "Não" : "", k.igreja,
@@ -196,9 +196,13 @@
         c.pagamento?.forma ? C.descreverPagamento(c.pagamento, cfg).resumo : "", C.dataBR(c.data_contrato), c.codigo, c.obs]; });
     baixar("Contratos 9º Encontro de Casais 2027.csv", csv([cab, ...lin]));
   }
-  // Listas para o hotel em PDF (só contratos assinados, em ordem alfabética)
+  // Nome usado para ordenar: o do esposo, quando já preenchido; senão o nome da lista
+  const nomeOrdem = (c) => norm((c.dados && c.dados.esposo && c.dados.esposo.nome) || c.nome);
+  const emOrdem = (lista) => lista.slice().sort((a, b) => nomeOrdem(a).localeCompare(nomeOrdem(b), "pt-BR"));
+
+  // Listas em PDF (só contratos assinados, sempre em ordem alfabética)
   async function listaHotel(completa, botao) {
-    const ass = casais.filter((c) => c.situacao === "assinado").sort((a, b) => norm(a.dados.esposo.nome).localeCompare(norm(b.dados.esposo.nome)));
+    const ass = emOrdem(casais.filter((c) => c.situacao === "assinado"));
     if (!ass.length) return U.toast("Ainda não há contratos assinados");
     if (botao) botao.disabled = true;
     try {
@@ -206,36 +210,50 @@
       const logo = await new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(blob); });
       const G = "#233021", SAND = "#F6F0E2", GREY = "#6B6455";
       const cam = (x) => (x.camiseta === "outro" ? x.camiseta_outro || "outro" : x.camiseta || "");
-      const th = (t) => ({ text: t, bold: true, color: "#fff", fillColor: G, fontSize: 8.5 });
-      const td = (t, o = {}) => ({ text: t || "", fontSize: completa ? 8.5 : 9, ...o });
-      const head = completa
-        ? ["Apto", "Nome completo", "CPF", "Nascimento", "Camiseta", "Calçado", "Data de casamento", "Restrição alimentar / saúde"].map(th)
-        : ["Apto", "Nome completo", "CPF", "Data de nascimento", "Restrição alimentar / saúde"].map(th);
-      const body = [head];
-      ass.forEach((c, k) => {
-        const fill = k % 2 ? SAND : null;
-        ["esposo", "esposa"].forEach((p, i) => {
-          const x = c.dados[p] || {};
-          const apto = i === 0 ? td(String(k + 1), { rowSpan: 2, alignment: "center", bold: true, fillColor: fill }) : {};
-          const linha = [apto, td(x.nome, { fillColor: fill }), td(C.cpfFmt(x.cpf), { fillColor: fill }), td(C.dataBR(x.nascimento), { fillColor: fill })];
-          if (completa) linha.push(td(cam(x), { alignment: "center", fillColor: fill }), td(x.calcado, { alignment: "center", fillColor: fill }),
-            i === 0 ? td(C.dataBR(c.dados.casal?.casamento), { rowSpan: 2, alignment: "center", fillColor: fill }) : {});
-          linha.push(td(x.restricao, { fillColor: fill }));
-          body.push(linha);
+      const rg = (x) => [x.rg, x.rg_orgao].filter(Boolean).join(" ");
+      const endereco = (k) => [[k.logradouro, k.numero, k.complemento].filter(Boolean).join(", "), k.bairro, [k.cidade, k.uf].filter(Boolean).join("/"), k.cep ? "CEP " + k.cep : ""].filter(Boolean).join(" · ");
+      const th = (t) => ({ text: t, bold: true, color: "#fff", fillColor: G, fontSize: 8.5, alignment: "center" });
+      const td = (t, o = {}) => ({ text: t || "", fontSize: 8.5, ...o });
+      const meio = { alignment: "center", margin: [0, 7, 0, 0] }; // centraliza nas duas linhas do casal
+      let head, widths, body;
+      if (!completa) {
+        head = ["Esposo", "CPF", "RG", "Esposa", "CPF", "RG", "Endereço", "Tel. esposo"].map(th);
+        widths = ["*", 66, 74, "*", 66, 74, 170, 68];
+        body = [head, ...ass.map((c, k) => {
+          const e = c.dados.esposo || {}, a = c.dados.esposa || {}, fill = k % 2 ? SAND : null;
+          return [td(e.nome), td(C.cpfFmt(e.cpf), { alignment: "center" }), td(rg(e), { alignment: "center" }), td(a.nome), td(C.cpfFmt(a.cpf), { alignment: "center" }), td(rg(a), { alignment: "center" }), td(endereco(c.dados.casal || {})), td(e.celular, { alignment: "center" })].map((x) => ({ ...x, fillColor: fill }));
+        })];
+      } else {
+        head = ["Nº", "Quarto", "Nome completo", "CPF", "Nascimento", "Camiseta", "Calçado", "Data de casamento", "Restrição alimentar / saúde"].map(th);
+        widths = [24, 52, "*", 76, 60, 58, 44, 66, 150];
+        body = [head];
+        ass.forEach((c, k) => {
+          const fill = k % 2 ? SAND : null;
+          ["esposo", "esposa"].forEach((p, i) => {
+            const x = c.dados[p] || {};
+            body.push([
+              i === 0 ? td(String(k + 1), { rowSpan: 2, bold: true, fillColor: fill, ...meio }) : {},
+              i === 0 ? td("", { rowSpan: 2, fillColor: fill }) : {},
+              td(x.nome, { fillColor: fill }), td(C.cpfFmt(x.cpf), { alignment: "center", fillColor: fill }), td(C.dataBR(x.nascimento), { alignment: "center", fillColor: fill }),
+              td(cam(x), { alignment: "center", fillColor: fill }), td(x.calcado, { alignment: "center", fillColor: fill }),
+              i === 0 ? td(C.dataBR(c.dados.casal && c.dados.casal.casamento), { rowSpan: 2, fillColor: fill, ...meio }) : {},
+              td(x.restricao, { fillColor: fill }),
+            ]);
+          });
         });
-      });
+      }
       const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-      const titulo = completa ? "Lista completa de hóspedes" : "Lista de hóspedes para o hotel";
+      const titulo = completa ? "Lista de Encontristas para compras" : "Lista para o hotel";
       const doc = {
-        pageSize: "A4", pageOrientation: completa ? "landscape" : "portrait", pageMargins: [36, 70, 36, 44],
+        pageSize: "A4", pageOrientation: "landscape", pageMargins: [30, 70, 30, 44],
         defaultStyle: { font: "Roboto", fontSize: 9, color: "#26302A" },
         info: { title: titulo + " - 9º Encontro de Casais 2027", author: "Ministério Seara Viva" },
-        header: () => ({ margin: [36, 20, 36, 0], columns: [{ image: logo, width: 110 }, { stack: [
+        header: () => ({ margin: [30, 20, 30, 0], columns: [{ image: logo, width: 110 }, { stack: [
           { text: titulo.toUpperCase(), bold: true, color: G, fontSize: 11, alignment: "right" },
           { text: "9º Encontro de Casais 2027 · 03 a 05/12/2027 · Quinta Santa Bárbara Eco Resort, Pirenópolis-GO", fontSize: 7.5, color: GREY, alignment: "right" }] }] }),
-        footer: (cur, tot) => ({ margin: [36, 12, 36, 0], columns: [{ text: `Gerada em ${hoje} · ${ass.length} casais · ${ass.length * 2} hóspedes · contém dados pessoais (LGPD): uso restrito ao hotel e à organização`, fontSize: 7, color: GREY }, { text: `Página ${cur} de ${tot}`, alignment: "right", fontSize: 7, color: GREY }] }),
-        content: [{ table: { headerRows: 1, dontBreakRows: true, widths: completa ? [30, "*", 78, 62, 48, 44, 70, 150] : [30, "*", 80, 75, 150], body },
-          layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => "#D9CBB0", vLineColor: () => "#D9CBB0", paddingTop: () => 3, paddingBottom: () => 3 } }],
+        footer: (cur, tot) => ({ margin: [30, 12, 30, 0], columns: [{ text: `Gerada em ${hoje} · ${ass.length} casais · ${ass.length * 2} pessoas · em ordem alfabética · contém dados pessoais (LGPD): uso restrito à organização${completa ? "" : " e ao hotel"}`, fontSize: 7, color: GREY }, { text: `Página ${cur} de ${tot}`, alignment: "right", fontSize: 7, color: GREY }] }),
+        content: [{ table: { headerRows: 1, dontBreakRows: true, widths, body },
+          layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, hLineColor: () => "#D9CBB0", vLineColor: () => "#D9CBB0", paddingTop: () => 4, paddingBottom: () => 4 } }],
       };
       pdfMake.createPdf(doc).download(`${titulo} - 9º Encontro de Casais 2027.pdf`);
     } catch (e) { U.toast(U.erroMsg(e), 4000); } finally { if (botao) botao.disabled = false; }
